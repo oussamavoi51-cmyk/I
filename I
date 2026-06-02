@@ -1,0 +1,171 @@
+-- ============================================
+-- Ⓞⓤⓢⓢⓐⓜⓐ ANTI-BAT 600 - DELTA COMPATIBLE
+-- Fake Velocity + Spoof | S'active avec brainrot
+-- ============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+
+-- ===== CONFIGURATION =====
+local POWER = 600
+
+local antiBatEnabled = false
+local antiBatConnection = nil
+
+-- ===== DETECTION BRAINROT =====
+local function isHoldingBrainrot()
+    local char = player.Character
+    if not char then return false end
+    
+    for _, tool in pairs(char:GetChildren()) do
+        if tool:IsA("Tool") then
+            local name = tool.Name:lower()
+            if name:find("brainrot") or name:find("brain") or name:find("spider") or name:find("steak") or name:find("voler") then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- ===== FAKE VELOCITY =====
+local function doAntiBat(hrp)
+    local realVel = hrp.AssemblyLinearVelocity
+    
+    local randomX = (math.random() - 0.5) * 2 * POWER
+    local randomZ = (math.random() - 0.5) * 2 * POWER
+    
+    local fakeVel = Vector3.new(
+        realVel.X + randomX,
+        realVel.Y,
+        realVel.Z + randomZ
+    )
+    
+    pcall(function()
+        hrp.AssemblyLinearVelocity = fakeVel
+        wait(0.05)
+        if hrp and hrp.Parent then
+            hrp.AssemblyLinearVelocity = realVel
+        end
+    end)
+end
+
+-- ===== START/STOP =====
+local function startAntiBat()
+    if antiBatConnection then return end
+    antiBatEnabled = true
+    
+    antiBatConnection = RunService.Heartbeat:Connect(function()
+        if not antiBatEnabled then return end
+        if not isHoldingBrainrot() then return end
+        
+        local char = player.Character
+        if not char then return end
+        
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            doAntiBat(hrp)
+        end
+    end)
+end
+
+local function stopAntiBat()
+    antiBatEnabled = false
+    if antiBatConnection then
+        antiBatConnection:Disconnect()
+        antiBatConnection = nil
+    end
+end
+
+-- ===== GUI SIMPLE POUR DELTA =====
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "OussamaAntiBat"
+screenGui.ResetOnSpawn = false
+pcall(function() screenGui.Parent = CoreGui end)
+if not screenGui.Parent then
+    pcall(function() screenGui.Parent = player.PlayerGui end)
+end
+
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 250, 0, 100)
+mainFrame.Position = UDim2.new(0.5, -125, 0.8, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+mainFrame.BorderSizePixel = 0
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 8)
+
+local title = Instance.new("TextLabel", mainFrame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 10, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "Ⓞⓤⓢⓢⓐⓜⓐ ANTI-BAT 600"
+title.TextColor3 = Color3.fromRGB(0, 255, 100)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local statusText = Instance.new("TextLabel", mainFrame)
+statusText.Size = UDim2.new(0.5, 0, 0, 25)
+statusText.Position = UDim2.new(0, 10, 0, 40)
+statusText.BackgroundTransparency = 1
+statusText.Text = "STATUS: OFF"
+statusText.TextColor3 = Color3.fromRGB(150, 150, 150)
+statusText.Font = Enum.Font.GothamBold
+statusText.TextSize = 12
+statusText.TextXAlignment = Enum.TextXAlignment.Left
+
+local brainrotText = Instance.new("TextLabel", mainFrame)
+brainrotText.Size = UDim2.new(0.7, 0, 0, 20)
+brainrotText.Position = UDim2.new(0, 10, 0, 65)
+brainrotText.BackgroundTransparency = 1
+brainrotText.Text = "🧠 Brainrot: ❌"
+brainrotText.TextColor3 = Color3.fromRGB(150, 150, 150)
+brainrotText.Font = Enum.Font.Gotham
+brainrotText.TextSize = 10
+brainrotText.TextXAlignment = Enum.TextXAlignment.Left
+
+local toggleBtn = Instance.new("TextButton", mainFrame)
+toggleBtn.Size = UDim2.new(0, 70, 0, 35)
+toggleBtn.Position = UDim2.new(1, -80, 0.5, -17)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+toggleBtn.Text = "ENABLE"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 12
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 6)
+
+local active = false
+toggleBtn.MouseButton1Click:Connect(function()
+    active = not active
+    if active then
+        startAntiBat()
+        toggleBtn.Text = "DISABLE"
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(80, 40, 40)
+        statusText.Text = "STATUS: 🔥 ACTIVE"
+        statusText.TextColor3 = Color3.fromRGB(0, 255, 100)
+    else
+        stopAntiBat()
+        toggleBtn.Text = "ENABLE"
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+        statusText.Text = "STATUS: OFF"
+        statusText.TextColor3 = Color3.fromRGB(150, 150, 150)
+    end
+end)
+
+-- Mise à jour brainrot
+spawn(function()
+    while screenGui and screenGui.Parent do
+        wait(0.1)
+        local holding = isHoldingBrainrot()
+        if holding then
+            brainrotText.Text = "🧠 Brainrot: ✅ ACTIF"
+            brainrotText.TextColor3 = Color3.fromRGB(0, 255, 100)
+        else
+            brainrotText.Text = "🧠 Brainrot: ❌ INACTIF"
+            brainrotText.TextColor3 = Color3.fromRGB(150, 150, 150)
+        end
+    end
+end)
+
+print("✅ Oussama ANTI-BAT 600 chargé (Delta compatible)")
